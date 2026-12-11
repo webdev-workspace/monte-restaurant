@@ -1,23 +1,23 @@
 const menuItems = {
   starters: [
-    {name:'Тартар из говядины',description:'Вырезка, каперсы, крем из желтка, бриошь',price:'890 ₽',image:'27833033'},
-    {name:'Буррата и томаты',description:'Сезонные томаты, базилик, масло первого отжима',price:'760 ₽',image:'33573597'},
-    {name:'Паштет из птицы',description:'Яблочный чатни, фундук, хлеб из нашей пекарни',price:'620 ₽',image:'19904786'}
+    {name:'Тартар из говядины',description:'Вырезка, каперсы, крем из желтка, бриошь',price:'890 ₽',image:'menu/starters/beef-tartare'},
+    {name:'Буррата и томаты',description:'Сезонные томаты, базилик, масло первого отжима',price:'760 ₽',image:'menu/starters/burrata-tomatoes'},
+    {name:'Паштет из птицы',description:'Яблочный чатни, фундук, хлеб из нашей пекарни',price:'620 ₽',image:'menu/starters/poultry-pate'}
   ],
   mains: [
-    {name:'Утиная грудка',description:'Пюре из пастернака, вишнёвый соус, тимьян',price:'1 480 ₽',image:'34629959'},
-    {name:'Томлёная говядина',description:'Картофельный крем, демиглас, зелёное масло',price:'1 690 ₽',image:'41085655'},
-    {name:'Паппарделле с грибами',description:'Домашняя паста, лесные грибы, пармезан',price:'1 120 ₽',image:'11041859'}
+    {name:'Утиная грудка',description:'Пюре из пастернака, вишнёвый соус, тимьян',price:'1 480 ₽',image:'menu/mains/duck-breast'},
+    {name:'Томлёная говядина',description:'Картофельный крем, демиглас, зелёное масло',price:'1 690 ₽',image:'menu/mains/braised-beef',fallbackExtension:'png'},
+    {name:'Паппарделле с грибами',description:'Домашняя паста, лесные грибы, пармезан',price:'1 120 ₽',image:'menu/mains/mushroom-pappardelle'}
   ],
   desserts: [
-    {name:'Тарт татен',description:'Карамелизированное яблоко, ванильный крем',price:'590 ₽',image:'29732924'},
-    {name:'Шоколадный крем',description:'Тёмный шоколад, морская соль, фундук',price:'640 ₽',image:'32080629'},
-    {name:'Медовик MONTE',description:'Лёгкий крем, липовый мёд, сезонные ягоды',price:'570 ₽',image:'15913166'}
+    {name:'Тарт татен',description:'Карамелизированное яблоко, ванильный крем',price:'590 ₽',image:'menu/desserts/tarte-tatin'},
+    {name:'Шоколадный крем',description:'Тёмный шоколад, морская соль, фундук',price:'640 ₽',image:'menu/desserts/chocolate-cream'},
+    {name:'Медовик MONTE',description:'Лёгкий крем, липовый мёд, сезонные ягоды',price:'570 ₽',image:'menu/desserts/honey-cake'}
   ],
   drinks: [
-    {name:'Домашний лимонад',description:'Лимон, бузина, свежая мята · 300 мл',price:'390 ₽',image:'5947087'},
-    {name:'Эспрессо-тоник',description:'Двойной эспрессо, тоник, апельсин · 250 мл',price:'420 ₽',image:'33384167'},
-    {name:'Чайная коллекция',description:'Ассам, сенча или травяной сбор · 500 мл',price:'490 ₽',image:'29872763'}
+    {name:'Домашний лимонад',description:'Лимон, бузина, свежая мята · 300 мл',price:'390 ₽',image:'menu/drinks/homemade-lemonade'},
+    {name:'Эспрессо-тоник',description:'Двойной эспрессо, тоник, апельсин · 250 мл',price:'420 ₽',image:'menu/drinks/espresso-tonic'},
+    {name:'Чайная коллекция',description:'Ассам, сенча или травяной сбор · 500 мл',price:'490 ₽',image:'menu/drinks/tea-collection'}
   ]
 };
 
@@ -28,13 +28,19 @@ function renderMenu(category) {
   if (!menuGrid || !menuItems[category]) return false;
 
   menuGrid.innerHTML = menuItems[category].map(dish => {
-    const imageBase = `https://images.pexels.com/photos/${dish.image}/pexels-photo-${dish.image}.jpeg?auto=compress&cs=tinysrgb`;
+    const imageBase = `assets/images/${dish.image}`;
+    const fallbackExtension = dish.fallbackExtension || 'jpg';
+    const avifSrcset = [480, 900, 1200].map(width => `${imageBase}-${width}.avif ${width}w`).join(', ');
+    const fallbackSrcset = [480, 900, 1200].map(width => `${imageBase}-${width}.${fallbackExtension} ${width}w`).join(', ');
     return `
       <article class="dish-card">
-        <img src="${imageBase}&w=900"
-          srcset="${imageBase}&w=480 480w, ${imageBase}&w=900 900w, ${imageBase}&w=1200 1200w"
-          sizes="(max-width: 700px) 86vw, (max-width: 1000px) 42vw, 23vw"
-          alt="${dish.name}" loading="lazy" decoding="async">
+        <picture>
+          <source type="image/avif" srcset="${avifSrcset}" sizes="(max-width: 700px) 86vw, (max-width: 1000px) 42vw, 23vw">
+          <img src="${imageBase}-1200.${fallbackExtension}"
+            srcset="${fallbackSrcset}"
+            sizes="(max-width: 700px) 86vw, (max-width: 1000px) 42vw, 23vw"
+            alt="${dish.name}" loading="lazy" decoding="async">
+        </picture>
         <div class="dish-info"><h3>${dish.name}</h3><span class="dish-price">${dish.price}</span><p>${dish.description}</p></div>
       </article>`;
   }).join('');
